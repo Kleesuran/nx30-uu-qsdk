@@ -1,0 +1,23 @@
+{
+	"luci-app-uuplugin": {
+		"description": "Grant access to H3C NetEase UU Accelerator",
+		"read": {
+			"file": {
+				"/var/run/uuplugin.pid": [ "read" ],
+				"/usr/share/uu_h3c/h3c_info": [ "read" ],
+				"/var/tmp/uu/uu.conf": [ "read" ]
+			},
+			"ubus": {
+				"file": [ "exec", "read", "stat" ]
+			}
+		},
+		"write": {
+			"file": {
+				"/etc/init.d/uuplugin": [ "exec" ]
+			},
+			"ubus": {
+				"file": [ "exec" ]
+			}
+		}
+	}
+}

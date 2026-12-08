@@ -1,0 +1,10 @@
+Package: h3c-uuplugin
+Version: 1.0.0-1
+Depends: kmod-tun, curl, iptables
+Section: net
+Architecture: arm_cortex-a7_neon-vfpv4
+Maintainer: klee
+Description: H3C stock NetEase UU Game Accelerator (h3c-bx54) ported to OpenWrt QSDK (ipq50xx/armhf)
+ Uses an isolated soft-float musl runtime (/lib/ld-musl-arm.so.1 + /etc/ld-musl-arm.path)
+ extracted from H3C RT3000/NX30 stock firmware to run the genuine h3c-bx54 uuplugin
+ with full partner features including remote Wake-on-LAN (WoL) and PC game acceleration.

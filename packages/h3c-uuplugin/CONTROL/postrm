@@ -1,0 +1,19 @@
+#!/bin/sh
+if [ -L "${IPKG_INSTROOT}/lib/ld-musl-arm.so.1" ]; then
+	target=$(readlink "${IPKG_INSTROOT}/lib/ld-musl-arm.so.1" 2>/dev/null || true)
+	if [ "${target}" = "/usr/share/uu_h3c/lib/libc.so" ]; then
+		rm -f "${IPKG_INSTROOT}/lib/ld-musl-arm.so.1"
+	fi
+fi
+
+if [ -f "${IPKG_INSTROOT}/etc/ld-musl-arm.path" ]; then
+	content=$(cat "${IPKG_INSTROOT}/etc/ld-musl-arm.path" 2>/dev/null || true)
+	if [ "${content}" = "/usr/share/uu_h3c/lib" ]; then
+		rm -f "${IPKG_INSTROOT}/etc/ld-musl-arm.path"
+	fi
+fi
+
+if [ -z "${IPKG_INSTROOT}" ]; then
+	rm -rf /var/tmp/uu /var/tmp/plugmnt /usr/share/uu_h3c/plugmnt /usr/share/uu_h3c/h3c_info
+fi
+exit 0

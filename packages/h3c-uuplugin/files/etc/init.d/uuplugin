@@ -1,0 +1,65 @@
+#!/bin/sh /etc/rc.common
+
+START=99
+STOP=10
+USE_PROCD=1
+
+UU_BASE="/usr/share/uu_h3c"
+RUNNING_DIR="/var/tmp/uu"
+
+extract_manucode() {
+	local sn=""
+	if [ -r /proc/manufactory/factoryinfo ]; then
+		sn=$(grep -m1 '^manucode=' /proc/manufactory/factoryinfo 2>/dev/null | cut -d'=' -f2)
+	fi
+	if [ -z "${sn}" ] && [ -r /proc/mtd ]; then
+		local mtd_env
+		mtd_env=$(awk -F: '/"0:APPSBLENV"/ {print $1}' /proc/mtd)
+		if [ -n "${mtd_env}" ] && [ -r "/dev/${mtd_env}" ]; then
+			if command -v strings >/dev/null 2>&1; then
+				sn=$(strings "/dev/${mtd_env}" 2>/dev/null | grep -m1 '^manucode=' | cut -d'=' -f2)
+			else
+				sn=$(grep -ao 'manucode=[A-Za-z0-9_-]*' "/dev/${mtd_env}" 2>/dev/null | head -n 1 | cut -d'=' -f2)
+			fi
+		fi
+	fi
+	echo "${sn}"
+}
+
+ensure_h3c_info() {
+	local info_file="${UU_BASE}/h3c_info"
+	local sn=""
+	if [ -f "${info_file}" ]; then
+		sn=$(grep -m1 '^manucode=' "${info_file}" 2>/dev/null | cut -d'=' -f2)
+	fi
+	if [ -z "${sn}" ]; then
+		sn=$(extract_manucode)
+		if [ -n "${sn}" ]; then
+			printf 'manucode=%s\n' "${sn}" > "${info_file}"
+		else
+			touch "${info_file}"
+		fi
+	fi
+}
+
+start_service() {
+	mkdir -p "${RUNNING_DIR}" "${UU_BASE}/plugmnt/uu"
+	[ -e /var/tmp/plugmnt ] || ln -sf "${UU_BASE}/plugmnt" /var/tmp/plugmnt
+
+	ensure_h3c_info
+	cp -f "${UU_BASE}/h3c_info" "${RUNNING_DIR}/h3c_info"
+	cp -f "${UU_BASE}/monitor.sh" "${RUNNING_DIR}/monitor.sh"
+	chmod +x "${RUNNING_DIR}/monitor.sh"
+
+	procd_open_instance
+	procd_set_param command /bin/sh "${RUNNING_DIR}/monitor.sh"
+	procd_set_param respawn 3600 5 5
+	procd_set_param stdout 1
+	procd_set_param stderr 1
+	procd_close_instance
+}
+
+stop_service() {
+	killall -9 uuplugin xuplugin-guardian 2>/dev/null || true
+	rm -f /var/run/uuplugin.pid
+}

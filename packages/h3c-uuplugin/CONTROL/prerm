@@ -1,0 +1,6 @@
+#!/bin/sh
+if [ -z "${IPKG_INSTROOT}" ] && [ -x /etc/init.d/uuplugin ]; then
+	/etc/init.d/uuplugin stop || true
+	/etc/init.d/uuplugin disable || true
+fi
+exit 0

@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+
+UU_BASE="/usr/share/uu_h3c"
+
+ln -sf libstdc++.so.6.0.21 "${IPKG_INSTROOT}${UU_BASE}/lib/libstdc++.so.6"
+ln -sf "${UU_BASE}/lib/libc.so" "${IPKG_INSTROOT}/lib/ld-musl-arm.so.1"
+echo "${UU_BASE}/lib" > "${IPKG_INSTROOT}/etc/ld-musl-arm.path"
+
+if [ -z "${IPKG_INSTROOT}" ]; then
+	chmod 755 /etc/init.d/uuplugin "${UU_BASE}/monitor.sh"
+	/etc/init.d/uuplugin enable
+	/etc/init.d/uuplugin restart || /etc/init.d/uuplugin start
+fi
+exit 0

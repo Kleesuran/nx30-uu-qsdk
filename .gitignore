@@ -1,0 +1,9 @@
+*.tmp
+*.bak
+*.swp
+.DS_Store
+__pycache__/
+*.pyc
+/tmp/
+/volumes/
+/rootfs/

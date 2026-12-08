@@ -1,0 +1,9 @@
+Package: luci-app-h3c-uuplugin
+Version: 1.0.0-1
+Depends: h3c-uuplugin, luci-base
+Section: luci
+Architecture: all
+Maintainer: klee
+Description: LuCI web interface for H3C stock NetEase UU Game Accelerator
+ Integrates the stock H3C NetEase UU management page and local uuplugin
+ service controls into LuCI (admin/services/uuplugin and admin/apps).
